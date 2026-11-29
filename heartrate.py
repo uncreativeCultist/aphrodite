@@ -4,8 +4,8 @@ import importlib.util
 import os
 import requests
 import discordrpc
-from discordrpc import Activity
-from discordrpc import Button
+from discordrpc import Activity, StatusDisplay
+from discordrpc import button
 
 # get config
 if os.path.exists("./config.py"):
@@ -19,7 +19,7 @@ dying = 0
 heartrate_old = 999 # just set this initially so that its not null
 rpc = discordrpc.RPC(app_id=config.discord_appid,output=False)
 buttons = [
-    Button("Source Code", "https://git.cultist.gay/uncreativeCultist/discord-aphrodite"),
+    button("Source Code", "https://github.com/uncreativeCultist/aphrodite"),
 ]
 print("Aphrodite is running! <3")
 while True:
@@ -29,22 +29,44 @@ while True:
     if heartrate != heartrate_old:
         heartrate_new = heartrate
         heartrate_old = heartrate
-        rpc.set_activity(
-              state="This is a live feed of my heartrate!",
-              details=(f"💗 {heartrate_new} BPM"),
-              act_type=Activity.Watching,
-              large_image="aphrodite",
-              buttons=buttons
-        )
+        if config.title != 'default':
+            rpc.set_activity(
+                  name=f"{config.title}",
+                  state="This is a live feed of my heartrate!",
+                  details=(f"💗 {heartrate_new} BPM"),
+                  act_type=Activity.Watching,
+                  large_image="aphrodite",
+                  buttons=buttons
+            )
+        else:
+            rpc.set_activity(
+                  state="This is a live feed of my heartrate!",
+                  details=(f"💗 {heartrate_new} BPM"),
+                  act_type=Activity.Watching,
+                  status_type=StatusDisplay.Details,
+                  large_image="aphrodite",
+                  buttons=buttons
+            )
         dying = 0
     elif dying > 10:
         heartrate_new = heartrate
         heartrate_old = heartrate
-        rpc.set_activity(
-              state="This is a live feed of my heartrate!",
-              details=(f"💗 0 BPM"),
-              act_type=Activity.Watching,
-              large_image="aphrodite",
-              buttons=buttons
-        )
+        if config.title != 'default':
+            rpc.set_activity(
+                  name=f"{config.title}",
+                  state="This is a live feed of my heartrate!",
+                  details=(f"💗 {heartrate_new} BPM"),
+                  act_type=Activity.Watching,
+                  large_image="aphrodite",
+                  buttons=buttons
+            )
+        else:
+            rpc.set_activity(
+                  state="This is a live feed of my heartrate!",
+                  details=(f"💗 0 BPM"),
+                  act_type=Activity.Watching,
+                  status_type=StatusDisplay.Details,
+                  large_image="aphrodite",
+                  buttons=buttons
+            )
     time.sleep(1)
